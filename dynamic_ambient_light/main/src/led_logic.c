@@ -8,6 +8,10 @@
 #include <stdint.h>
 #include <sys/types.h>
 
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
 #define EMA_coef 0.3
 #define R_GAIN 1.8f
 #define ZONE_MARGIN 9
@@ -19,6 +23,8 @@ float calculate_determinant(float a, float b, float c, float d)
 
 esp_err_t calculate_map(zones_map *points_map)
 {
+    int64_t t0 = esp_timer_get_time();
+    
     int res_width = resolution[framesize].width;
     int res_height = resolution[framesize].height;
 
@@ -169,11 +175,17 @@ esp_err_t calculate_map(zones_map *points_map)
     points_map->top[0][0][0],    points_map->top[0][0][1],
     points_map->left[0][0][0],   points_map->left[0][0][1]);
 
+    int64_t total_time = esp_timer_get_time() - t0;
+    uint32_t duration_us = (uint32_t)(total_time);
+    ESP_LOGI("MAP_TIMER", "Time %lu us", (unsigned long)(duration_us));
+
     return ESP_OK;
 }
 
 esp_err_t calculate_lut(zones_map *points_map, led_lut *out_lut)
 {
+    int64_t t0 = esp_timer_get_time();
+
     if (points_map == NULL || out_lut == NULL)
     {
         return ESP_ERR_INVALID_ARG;
@@ -304,6 +316,11 @@ esp_err_t calculate_lut(zones_map *points_map, led_lut *out_lut)
         }
         zone_idx++;
     }
+
+    int64_t total_time = esp_timer_get_time() - t0;
+    uint32_t duration_us = (uint32_t)(total_time);
+    ESP_LOGI("LUT TIMER", "Time %lu us", (unsigned long)(duration_us));
+
     return ESP_OK;
 }
 
@@ -311,6 +328,8 @@ static rgb_struct prev_results[ZONES_NUMBER] = {0};
 
 esp_err_t calculate_colours (led_lut *out_lut, camera_fb_t* fb, output_rgb_struct *results)
 {
+    int64_t t0 = esp_timer_get_time();
+
     uint16_t *buf = (uint16_t *)fb->buf;
     rgb_struct temp_rgb = {};
 
@@ -350,7 +369,7 @@ esp_err_t calculate_colours (led_lut *out_lut, camera_fb_t* fb, output_rgb_struc
                 min_val = temp_rgb.b;
             }
 
-            if (max_val < 50)
+            if (max_val < 60)
             {
                 continue;
             }
@@ -393,5 +412,10 @@ esp_err_t calculate_colours (led_lut *out_lut, camera_fb_t* fb, output_rgb_struc
         results->rgb[i].g = filtered_g;
         results->rgb[i].b = filtered_b;
     }
+
+    int64_t total_time = esp_timer_get_time() - t0;
+    uint32_t duration_us = (uint32_t)(total_time);
+    ESP_LOGI("CALC_COLOURS TIMER", "Time %lu us", (unsigned long)(duration_us));
+
     return ESP_OK;
 }

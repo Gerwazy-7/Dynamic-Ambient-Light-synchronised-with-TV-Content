@@ -5,8 +5,12 @@
 #include "esp_log.h"
 #include "esp_err.h"
 
+#include "esp_timer.h"
+
 void init_littleFS(void)
 {
+    int64_t t0 = esp_timer_get_time();
+
     // NVS initialization - needed for WiFi
     esp_err_t ret_NVS = nvs_flash_init();
     if (ret_NVS == ESP_ERR_NVS_NO_FREE_PAGES || ret_NVS == ESP_ERR_NVS_NEW_VERSION_FOUND)
@@ -38,4 +42,9 @@ void init_littleFS(void)
         }
         return;
     }
+
+    int64_t total_time = esp_timer_get_time() - t0;
+    uint32_t duration_us = (uint32_t)(total_time);
+    ESP_LOGI("LITTLEFS TIMER", "Time %lu us", (unsigned long)(duration_us));
+
 }

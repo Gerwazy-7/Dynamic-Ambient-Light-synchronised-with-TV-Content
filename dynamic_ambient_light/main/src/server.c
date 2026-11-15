@@ -36,7 +36,7 @@ static void ambilight_stop(void)
 
 void ambilight_task (void *pvParameters)
 {
-    int64_t t0 = esp_timer_get_time();
+    //int64_t t0 = esp_timer_get_time();
     int frames = 0;
     output_rgb_struct colour_results;
 
@@ -50,12 +50,12 @@ void ambilight_task (void *pvParameters)
             esp_camera_fb_return(fb);
             frames++;
         }
-            if (esp_timer_get_time() - t0 >= 1000000)
+            /*if (esp_timer_get_time() - t0 >= 1000000)
             {
                 ESP_LOGI("FPS", "%d fps", frames);
                 frames = 0;
                 t0 = esp_timer_get_time();
-            }
+            }*/
         vTaskDelay(pdMS_TO_TICKS(1));
     }
     vTaskDelay(pdMS_TO_TICKS(50));
@@ -69,6 +69,8 @@ void ambilight_task (void *pvParameters)
 
 static esp_err_t camera_settings_handler(httpd_req_t *req)
 {
+    int64_t t0 = esp_timer_get_time();
+
     char buf[128];
     int remaining = req->content_len;
     int received = 0;
@@ -111,6 +113,10 @@ static esp_err_t camera_settings_handler(httpd_req_t *req)
     camera_apply_settings_live(wb, ae, br, co, sa);
     httpd_resp_sendstr(req, "OK");
     
+    int64_t total_time = esp_timer_get_time() - t0;
+    uint32_t duration_us = (uint32_t)(total_time);
+    ESP_LOGI("SAVE_CAM_SET TIMER", "Time %lu us", (unsigned long)(duration_us));
+
     return ESP_OK;
 }
 
@@ -167,6 +173,8 @@ esp_err_t file_server_get_handler(httpd_req_t *req)
 
 static esp_err_t save_markers_handler(httpd_req_t *req)
 {
+    int64_t t0 = esp_timer_get_time();
+    
     char buf[100];
     
     int remaining = req->content_len;
@@ -205,6 +213,11 @@ static esp_err_t save_markers_handler(httpd_req_t *req)
     fclose(f);
     //ESP_LOGI("MARKERS", "Poprawnie zapisano dane z markerów w pamięci flash ESP32-S3. Dane: %s", buf);
     httpd_resp_sendstr(req, "Zapisano pozycje markerów");
+
+    int64_t total_time = esp_timer_get_time() - t0;
+    uint32_t duration_us = (uint32_t)(total_time);
+    ESP_LOGI("SAVE_MARKERS TIMER", "Time %lu us", (unsigned long)(duration_us));
+
     return ESP_OK;
 }
 
@@ -284,6 +297,8 @@ static esp_err_t lights_handler(httpd_req_t *req)
 
 esp_err_t set_colour_handler(httpd_req_t *req)
 {
+    int64_t t0 = esp_timer_get_time();
+    
     ambilight_stop();
     char buf[100];
     
@@ -332,6 +347,11 @@ esp_err_t set_colour_handler(httpd_req_t *req)
     }
     send_led_colours(&colour_to_set);
     httpd_resp_sendstr(req, "OK");
+
+    int64_t total_time = esp_timer_get_time() - t0;
+    uint32_t duration_us = (uint32_t)(total_time);
+    ESP_LOGI("SET_COLOUR TIMER", "Time %lu us", (unsigned long)(duration_us));
+
     return ESP_OK;
 
 }
@@ -416,6 +436,9 @@ esp_err_t stream_get_handler(httpd_req_t *req)
 
 esp_err_t start_webserver(void)
 {
+    
+    int64_t t0 = esp_timer_get_time();
+
     // Domyślna konfiguracja serwera HTTP
     httpd_config_t config_main = HTTPD_DEFAULT_CONFIG();
     config_main.server_port = 80;
@@ -496,5 +519,9 @@ esp_err_t start_webserver(void)
     }
 
     //ESP_LOGE(HTTP, "Serwer HTTP nie został uruchomiony.");
+
+    int64_t total_time = esp_timer_get_time() - t0;
+    uint32_t duration_us = (uint32_t)(total_time);
+    ESP_LOGI("START_SERVER TIMER", "Time %lu us", (unsigned long)(duration_us));
     return ESP_OK;
 }

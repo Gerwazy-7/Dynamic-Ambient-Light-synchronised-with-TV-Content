@@ -4,6 +4,8 @@
 #include "esp_mac.h"
 #include "led_logic.h"
 
+#include "esp_timer.h"
+
 /**
  * @brief ESP-NOW receiver MAC
  */
@@ -33,6 +35,8 @@ static void on_data_sent(const wifi_tx_info_t *tx_info, esp_now_send_status_t st
 
 esp_err_t esp_now_initialization(void)
 {
+    int64_t t0 = esp_timer_get_time();
+
     ESP_ERROR_CHECK(esp_now_init());
     ESP_ERROR_CHECK(esp_now_register_send_cb(on_data_sent));
 
@@ -45,11 +49,18 @@ esp_err_t esp_now_initialization(void)
     ESP_ERROR_CHECK (esp_now_add_peer(&peer_info));
     ESP_LOGI("ESP-NOW TX", "ESP-NOW zainicjalizowane");
 
+    int64_t total_time = esp_timer_get_time() - t0;
+    uint32_t duration_us = (uint32_t)(total_time);
+    ESP_LOGI("ESP_NOW_INIT TIMER", "Time %lu us", (unsigned long)(duration_us));
+
+
     return ESP_OK;
 }
 
 esp_err_t send_led_colours(const output_rgb_struct *results)
 {
+    int64_t t0 = esp_timer_get_time();
+
     if (results == NULL)
     {
         ESP_LOGE("ESP-NOW TX", "Brak struktury z kolorami");
@@ -61,7 +72,17 @@ esp_err_t send_led_colours(const output_rgb_struct *results)
     if (err != ESP_OK)
     {
         ESP_LOGE("ESP-NOW TX", "Blad wysylania danych LED");
+        int64_t total_time = esp_timer_get_time() - t0;
+        uint32_t duration_us = (uint32_t)(total_time);
+        ESP_LOGI("SEND_LED_COLOURS TIMER", "Time %lu us", (unsigned long)(duration_us));
+
         return err;
     }
+
+    int64_t total_time = esp_timer_get_time() - t0;
+    uint32_t duration_us = (uint32_t)(total_time);
+    ESP_LOGI("SEND_LED_COLOURS TIMER", "Time %lu us", (unsigned long)(duration_us));
+
+
     return ESP_OK;
 } 
