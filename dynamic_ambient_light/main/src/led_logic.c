@@ -59,14 +59,14 @@ esp_err_t calculate_map(zones_map *points_map)
         coordinates[i][1] = coordinates[i][1] * res_height / 100.0f;
     }
 
-    float x0 = coordinates[0][0];// + ZONE_MARGIN;
-    float y0 = coordinates[0][1];// - ZONE_MARGIN;
-    float x1 = coordinates[1][0];// - ZONE_MARGIN;
-    float y1 = coordinates[1][1];// - ZONE_MARGIN;
-    float x2 = coordinates[2][0];// - ZONE_MARGIN;
-    float y2 = coordinates[2][1];// + ZONE_MARGIN;
-    float x3 = coordinates[3][0];// + ZONE_MARGIN;
-    float y3 = coordinates[3][1];// + ZONE_MARGIN;
+    float x0 = coordinates[0][0] + ZONE_MARGIN;
+    float y0 = coordinates[0][1] - ZONE_MARGIN;
+    float x1 = coordinates[1][0] - ZONE_MARGIN;
+    float y1 = coordinates[1][1] - ZONE_MARGIN;
+    float x2 = coordinates[2][0] - ZONE_MARGIN;
+    float y2 = coordinates[2][1] + ZONE_MARGIN;
+    float x3 = coordinates[3][0] + ZONE_MARGIN;
+    float y3 = coordinates[3][1] + ZONE_MARGIN;
 
     float d_x1 = x1 - x2;
     float d_x2 = x3 - x2;
