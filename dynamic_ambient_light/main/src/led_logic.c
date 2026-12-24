@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include <sys/types.h>
 
-#define EMA_coef 0.7f
+#define EMA_coef 0.3f
 #define R_GAIN 1.8f
 #define ZONE_MARGIN 2
 
@@ -350,7 +350,7 @@ esp_err_t calculate_colours (led_lut *out_lut, camera_fb_t* fb, output_rgb_struc
                 min_val = temp_rgb.b;
             }
 
-            if (max_val < 100)
+            if (max_val < 60)
             {
                 continue;
             }
