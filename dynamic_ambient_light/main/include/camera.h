@@ -29,7 +29,7 @@
 
 #define FRAME_RESOLUTION FRAMESIZE_QVGA
 
-extern bool init_raw;
+extern bool init_RGB565;
 extern bool init_jpeg;
 extern framesize_t framesize;
 
@@ -43,6 +43,6 @@ esp_err_t camera_apply_settings_live(int wb, int ae, int br, int co, int sa);
  */
 esp_err_t init_camera_jpeg(void);
 
-esp_err_t init_camera_raw(void);
+esp_err_t init_camera_RGB565(void);
 
 #endif // CAMERA_H

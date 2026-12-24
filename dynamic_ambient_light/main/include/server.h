@@ -24,7 +24,7 @@
 extern volatile bool lights_on;
 extern volatile bool is_streaming;
 
-void ambilight_task (void *pvParameters);
+void ambient_light_task (void *pvParameters);
 
 esp_err_t file_server_get_handler(httpd_req_t *req);
 

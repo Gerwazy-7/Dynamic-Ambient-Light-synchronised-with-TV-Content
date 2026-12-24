@@ -22,22 +22,22 @@ static led_lut out_lut_data;
 zones_map *points_map = &led_points_data;
 led_lut *out_lut = &out_lut_data;
 
-static volatile bool ambilight_running = false;
+static volatile bool ambient_light_running = false;
 static volatile bool stream_stop_req = false;
 
-static void ambilight_stop(void)
+static void ambient_light_stop(void)
 {
     lights_on = false;
-    for (int i = 0; i < 500 && ambilight_running; i++)
+    for (int i = 0; i < 500 && ambient_light_running; i++)
     {
         vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
 
-void ambilight_task (void *pvParameters)
+void ambient_light_task (void *pvParameters)
 {
     //int64_t t0 = esp_timer_get_time();
-    int frames = 0;
+    //int frames = 0;
     output_rgb_struct colour_results;
 
     while (lights_on)
@@ -48,7 +48,7 @@ void ambilight_task (void *pvParameters)
             calculate_colours(out_lut, fb, &colour_results);
             send_led_colours(&colour_results);
             esp_camera_fb_return(fb);
-            frames++;
+            //frames++;
         }
             /*if (esp_timer_get_time() - t0 >= 1000000)
             {
@@ -63,14 +63,12 @@ void ambilight_task (void *pvParameters)
     send_led_colours(&colour_results);
 
     camera_release();
-    ambilight_running = false;
+    ambient_light_running = false;
     vTaskDelete(NULL);
 }
 
 static esp_err_t camera_settings_handler(httpd_req_t *req)
 {
-    int64_t t0 = esp_timer_get_time();
-
     char buf[128];
     int remaining = req->content_len;
     int received = 0;
@@ -113,10 +111,6 @@ static esp_err_t camera_settings_handler(httpd_req_t *req)
     camera_apply_settings_live(wb, ae, br, co, sa);
     httpd_resp_sendstr(req, "OK");
     
-    int64_t total_time = esp_timer_get_time() - t0;
-    uint32_t duration_us = (uint32_t)(total_time);
-    ESP_LOGI("SAVE_CAM_SET TIMER", "Time %lu us", (unsigned long)(duration_us));
-
     return ESP_OK;
 }
 
@@ -173,8 +167,6 @@ esp_err_t file_server_get_handler(httpd_req_t *req)
 
 static esp_err_t save_markers_handler(httpd_req_t *req)
 {
-    int64_t t0 = esp_timer_get_time();
-    
     char buf[100];
     
     int remaining = req->content_len;
@@ -213,11 +205,6 @@ static esp_err_t save_markers_handler(httpd_req_t *req)
     fclose(f);
     //ESP_LOGI("MARKERS", "Poprawnie zapisano dane z markerów w pamięci flash ESP32-S3. Dane: %s", buf);
     httpd_resp_sendstr(req, "Zapisano pozycje markerów");
-
-    int64_t total_time = esp_timer_get_time() - t0;
-    uint32_t duration_us = (uint32_t)(total_time);
-    ESP_LOGI("SAVE_MARKERS TIMER", "Time %lu us", (unsigned long)(duration_us));
-
     return ESP_OK;
 }
 
@@ -241,7 +228,7 @@ static esp_err_t lights_handler(httpd_req_t *req)
     buf[ret] = '\0';
     if (!strcmp(buf, "ON"))
     {
-        if (ambilight_running)
+        if (ambient_light_running)
         {
             httpd_resp_sendstr(req, "OK");
             return ESP_OK;
@@ -257,19 +244,19 @@ static esp_err_t lights_handler(httpd_req_t *req)
             return ESP_FAIL;
         }
 
-        if (init_camera_raw() != ESP_OK ||
+        if (init_camera_RGB565() != ESP_OK ||
             calculate_map(points_map) != ESP_OK ||
             calculate_lut(points_map, out_lut) != ESP_OK)
         {
             camera_release();
-            httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Error enabling ambilight");
+            httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Error enabling ambient_light");
             return ESP_FAIL;
         }
 
         lights_on = true;
-        ambilight_running = true;
-        if (xTaskCreatePinnedToCore(ambilight_task, 
-                            "ambilight_task",
+        ambient_light_running = true;
+        if (xTaskCreatePinnedToCore(ambient_light_task, 
+                            "ambient_light_task",
                             8192,
                             NULL,
                             5,
@@ -277,15 +264,15 @@ static esp_err_t lights_handler(httpd_req_t *req)
                             1) != pdPASS)
         {
             lights_on = false;
-            ambilight_running = false;
+            ambient_light_running = false;
             camera_release();
-            httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Cannot start ambilight task");
+            httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Cannot start ambient_light task");
             return ESP_FAIL;
         }
     }
     else if (!strcmp(buf, "OFF"))
     {
-        ambilight_stop();
+        ambient_light_stop();
     }
     else
     {
@@ -297,9 +284,7 @@ static esp_err_t lights_handler(httpd_req_t *req)
 
 esp_err_t set_colour_handler(httpd_req_t *req)
 {
-    int64_t t0 = esp_timer_get_time();
-    
-    ambilight_stop();
+    ambient_light_stop();
     char buf[100];
     
     int remaining = req->content_len;
@@ -347,11 +332,6 @@ esp_err_t set_colour_handler(httpd_req_t *req)
     }
     send_led_colours(&colour_to_set);
     httpd_resp_sendstr(req, "OK");
-
-    int64_t total_time = esp_timer_get_time() - t0;
-    uint32_t duration_us = (uint32_t)(total_time);
-    ESP_LOGI("SET_COLOUR TIMER", "Time %lu us", (unsigned long)(duration_us));
-
     return ESP_OK;
 
 }
@@ -436,9 +416,6 @@ esp_err_t stream_get_handler(httpd_req_t *req)
 
 esp_err_t start_webserver(void)
 {
-    
-    int64_t t0 = esp_timer_get_time();
-
     // Domyślna konfiguracja serwera HTTP
     httpd_config_t config_main = HTTPD_DEFAULT_CONFIG();
     config_main.server_port = 80;
@@ -519,9 +496,5 @@ esp_err_t start_webserver(void)
     }
 
     //ESP_LOGE(HTTP, "Serwer HTTP nie został uruchomiony.");
-
-    int64_t total_time = esp_timer_get_time() - t0;
-    uint32_t duration_us = (uint32_t)(total_time);
-    ESP_LOGI("START_SERVER TIMER", "Time %lu us", (unsigned long)(duration_us));
     return ESP_OK;
 }

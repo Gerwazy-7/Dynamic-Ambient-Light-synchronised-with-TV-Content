@@ -9,8 +9,6 @@
 #include "esp_mac.h"
 #include "esp_event.h"
 
-#include "esp_timer.h"
-
 /**
  * @brief Handler called on station connecting/disconnecting to ESP access point.
  * @param arg User-registered argument passed to the handler (usually NULL)
@@ -34,8 +32,6 @@ static void wifi_event_handler(void* arg, esp_event_base_t event_base, int32_t e
 
 void init_wifi_ap_mode(void)
 {
-    int64_t t0 = esp_timer_get_time();
-        
     // TCP/IP stack initialization
     ESP_ERROR_CHECK(esp_netif_init()); 
     
@@ -72,8 +68,4 @@ void init_wifi_ap_mode(void)
 
     ESP_LOGI("WIFI AP", "WI-FI AP started...");
     ESP_LOGI("WIFI AP", "SSID: %s, Password: %s", (char *)wifi_config.ap.ssid, (char *)wifi_config.ap.password);
-
-    int64_t total_time = esp_timer_get_time() - t0;
-    uint32_t duration_us = (uint32_t)(total_time);
-    ESP_LOGI("WIFI_INIT_TIMER", "Time %lu us", (unsigned long)(duration_us));
 }

@@ -11,10 +11,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#include "esp_timer.h"
-#include "freertos/task.h"
-
-bool init_raw;
+bool init_RGB565;
 bool init_jpeg;
 framesize_t framesize = FRAME_RESOLUTION;
 
@@ -46,7 +43,7 @@ void camera_release(void)
     }
     s_cam_ready = false;
     esp_camera_deinit();
-    init_raw = false;
+    init_RGB565 = false;
     init_jpeg = false;
     if (s_sensor_mtx)
     {
@@ -60,8 +57,6 @@ void camera_release(void)
 
 void apply_saved_camera_settings(void)
 {
-    int64_t t0 = esp_timer_get_time();
-    
     FILE *f = fopen("/web/cam_settings.json", "r");
     if (f == NULL) {
         ESP_LOGW("CAMERA", "Brak pliku /web/cam_settings.json - uzywam ustawien fabrycznych");
@@ -86,16 +81,10 @@ void apply_saved_camera_settings(void)
         }
     }
     fclose(f);
-
-    int64_t total_time = esp_timer_get_time() - t0;
-    uint32_t duration_us = (uint32_t)(total_time);
-    ESP_LOGI("APPLY_SAVED_CAMERA_SET TIMER", "Time %lu us", (unsigned long)(duration_us));;
 }
 
 esp_err_t camera_apply_settings_live(int wb, int ae, int br, int co, int sa)
 {
-    int64_t t0 = esp_timer_get_time();
-    
     esp_err_t ret = ESP_ERR_INVALID_STATE;
     xSemaphoreTake(s_sensor_mtx, portMAX_DELAY);
 
@@ -113,18 +102,11 @@ esp_err_t camera_apply_settings_live(int wb, int ae, int br, int co, int sa)
         }
     }
     xSemaphoreGive(s_sensor_mtx);
-
-    int64_t total_time = esp_timer_get_time() - t0;
-    uint32_t duration_us = (uint32_t)(total_time);
-    ESP_LOGI("APPLY_LIVE_CAMERA_SET", "Time %lu us", (unsigned long)(duration_us));
-
     return ret;
 }
 
 static void fill_common_config(camera_config_t *config)
 {
-    int64_t t0 = esp_timer_get_time();  
-    
     config->ledc_channel = LEDC_CHANNEL_0;
     config->ledc_timer = LEDC_TIMER_0;
     config->pin_d0 = Y2_GPIO_NUM;
@@ -149,21 +131,14 @@ static void fill_common_config(camera_config_t *config)
     config->fb_count = 2;
     config->fb_location = CAMERA_FB_IN_PSRAM;
     config->grab_mode = CAMERA_GRAB_LATEST;
-
-    int64_t total_time = esp_timer_get_time() - t0;
-    uint32_t duration_us = (uint32_t)(total_time);
-    ESP_LOGI("COMMON_CAM_CONFIG TIMER", "Time %lu us", (unsigned long)(duration_us));
-
 }
 
 esp_err_t init_camera_jpeg(void)
 {
-    int64_t t0 = esp_timer_get_time();
-    
     xSemaphoreTake(s_sensor_mtx, portMAX_DELAY);    
     s_cam_ready = false;
     
-    if (init_raw || init_jpeg)
+    if (init_RGB565 || init_jpeg)
     {
         esp_camera_deinit();
     }
@@ -186,27 +161,20 @@ esp_err_t init_camera_jpeg(void)
     s->set_vflip(s, 1);
     apply_saved_camera_settings();
 
-    init_raw = false;
+    init_RGB565 = false;
     init_jpeg = true;
     s_cam_ready = true;
 
     ESP_LOGI("CAMERA", "Successfull camera initialization (JPEG)");
     xSemaphoreGive(s_sensor_mtx);
-
-    int64_t total_time = esp_timer_get_time() - t0;
-    uint32_t duration_us = (uint32_t)(total_time);
-    ESP_LOGI("INIT_JPEG TIMER", "Time %lu us", (unsigned long)(duration_us));
-
     return ESP_OK;
 }
 
-esp_err_t init_camera_raw(void)
+esp_err_t init_camera_RGB565(void)
 {
-    int64_t t0 = esp_timer_get_time();
-    
     xSemaphoreTake(s_sensor_mtx, portMAX_DELAY);
     s_cam_ready = false;
-    if (init_raw || init_jpeg)
+    if (init_RGB565 || init_jpeg)
     {
         esp_camera_deinit();
     }
@@ -235,16 +203,11 @@ esp_err_t init_camera_raw(void)
     apply_saved_camera_settings();
 
     init_jpeg = false;
-    init_raw = true;
+    init_RGB565 = true;
     s_cam_ready = true;
 
     ESP_LOGI("CAMERA", "Successfull camera initialization (RAW)");
     xSemaphoreGive(s_sensor_mtx);
-
-    int64_t total_time = esp_timer_get_time() - t0;
-    uint32_t duration_us = (uint32_t)(total_time);
-    ESP_LOGI("INIT_RAW TIMER", "Time %lu us", (unsigned long)(duration_us));
-
     return ESP_OK;
 
 }

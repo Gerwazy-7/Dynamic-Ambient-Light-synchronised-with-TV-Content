@@ -13,7 +13,7 @@
 
 void app_main(void)
 {
-    init_raw = false;
+    init_RGB565 = false;
     init_jpeg = false;
     lights_on = false;
     
