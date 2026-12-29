@@ -9,17 +9,36 @@
 #include "esp_mac.h"
 #include "led_strip.h"
 
+/**
+ * @brief GPIO pin used for diodes steering
+ */
 #define LED_STRIP_GPIO 4
+
+/**
+ * @brief Number of diodes on TV horizontal edge
+ */
 #define HORIZONTAL_DIODES 20
+
+/**
+ * @brief Number of diodes on TV vertical edge
+ */
 #define VERTICAL_DIODES 13
 
-//NATURAL WHITE
+/**
+ * @brief definition of NATURAL WHITE - white diode hue 
+ */
 #define RW 255
 #define GW 160
 #define BW 140
 
+/**
+ * @brief Number of sampling zones
+ */
 #define ZONES_NUMBER (VERTICAL_DIODES * 2 + HORIZONTAL_DIODES * 2)
 
+/**
+ * @brief Struct used to store R, G, B channels data
+ */
 typedef struct
 {
     uint8_t r;
@@ -27,11 +46,17 @@ typedef struct
     uint8_t b;
 } rgb_struct;
 
+/**
+ * @brief Definition for structure with R, G, B values for all zones received through ESP-NOW
+ */
 typedef struct
 {
     rgb_struct rgb[ZONES_NUMBER];
 } output_rgb_struct;
 
+/**
+ * @brief Struct used to store R, G, B, W channels data
+ */
 typedef struct
 {
     uint8_t r;
@@ -161,6 +186,9 @@ static void init_leds(void)
     ESP_LOGI("ESP-NOW RX", "Pasek LED zainicjalizowany na GPIO %d (%d diod)", LED_STRIP_GPIO, ZONES_NUMBER);
 }
 
+/**
+ * @brief Device initialization
+ */
 void app_main(void)
 {
     esp_err_t ret = nvs_flash_init();
