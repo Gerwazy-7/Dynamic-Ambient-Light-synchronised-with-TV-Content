@@ -23,7 +23,6 @@
             text-align: center;
         }
 
-        /* Główny kontener */
         .arrange {
             display: flex;
             justify-content: center;
@@ -237,7 +236,6 @@
             position: relative;
             display: inline-block;
 
-            /* Blokada zaznaczania na komputerach i urządzeniach dotykowych */
             user-select: none;
             -webkit-user-select: none;
 
@@ -262,12 +260,11 @@
             left: 0;
             width: 100%;
             height: 100%;
-            pointer-events: none; /* Kliknięcia przechodzą "przez SVG" do markerów */
+            pointer-events: none;
             display: none;
-            z-index: 5; /* Kolejność układania się: wyżej niż wideo, niżej niż markery */
+            z-index: 5;
         }
 
-        /*Teskt zastępczy dla streamu*/
         #streamPlaceholder {
             position: absolute;
             top: 0;
@@ -280,7 +277,6 @@
             color: #a5a5a5;
             font-size: 18px;
             font-weight: 500;
-            
         }
         
         #lightBtn:not(:disabled):hover
@@ -303,16 +299,12 @@
             outline: 2px solid #000000;
             cursor: move;
 
-            /* Środek pounktu to współrzędne procentowe */
             transform: translate(-50%, -50%);
             box-shadow: 0px 0px 8px rgba(255, 255, 255, 0.6);
 
             touch-action: none;
-
-            /*Domyślne ukrycie*/
             display: none;
             
-            /* Markery na wierzchu */
             z-index: 10;
         }
     </style>
@@ -414,7 +406,6 @@
                     3. Zapisać konfigurację używając przycisku.<br>
                     4. Uruchomić podświetlenie.<br>
                 </div>
-                W przypadku chęci skorzystania z innych trybów świecenia, należy użyć menu po lewej stronie okna z podglądem.
             </div>
         </div>
     </div>    
@@ -577,7 +568,6 @@
         {
             if (!isStreaming)
             {
-                // Uruchomienie strumienia
                 img.src = `http://${window.location.hostname}:81/stream`;
                 img.style.display = "block";
                 placeholder.style.display = "none";
@@ -588,7 +578,6 @@
 
                 updateMask();
 
-                // Zmiana przycisku
                 streamBtn.textContent = "Wyłącz podgląd na żywo";
                 streamBtn.classList.add('active');
 
@@ -608,7 +597,6 @@
                 dataBtn.disabled = true;
             }
         })
-        // Przeciąganie dla każdego markera
         markers.forEach(marker => 
             {
                 const startDrag = (e) =>
@@ -621,7 +609,6 @@
             }
         );
 
-        // Funkcja obliczająca nową pozycję punktu
         const handleMove = (clientX, clientY) =>
         {
             if (!activeMarker) return;
@@ -631,7 +618,6 @@
             let x = clientX - rect.left;
             let y = clientY - rect.top;
 
-            // Ograniczenie ruchu markerów do obrazu
             x = Math.max(0, Math.min(x, rect.width));
             y = Math.max(0, Math.min(y, rect.height));
 
@@ -643,7 +629,6 @@
 
             updateMask();
         };
-        // Nasłuchiwanie ruchu na poziomie całego okna
         window.addEventListener('mousemove', (e) =>
         {
             if (activeMarker)
@@ -691,7 +676,6 @@
                 const markerPosition_json = JSON.stringify(obj);
                 console.log(markerPosition_json);
 
-                // WYSŁANIE DANYCH DO ESP
                 fetch('/save_markers_position',
                     {
                         method: 'POST',
@@ -730,7 +714,7 @@
             document.getElementById("cam_brightness").value = cfg.brightness;
             document.getElementById("cam_contrast").value = cfg.contrast;
             document.getElementById("cam_saturation").value = cfg.saturation;
-            console.log("Wczytano zapissane ustawienia kamery");
+            console.log("Wczytano zapisane ustawienia kamery");
         })
         .catch(err => console.log("Domyślne ustawienia kamery", err));
 
@@ -810,16 +794,13 @@
                     } catch(error) {
                             console.error("Błąd sieci: ", error);
                         };
-                    // Uruchomienie strumienia
                     img.src = `http://${window.location.hostname}:81/stream`;
                     img.style.display = "block";
                     placeholder.style.display = "none";
                     
-                    // Pokazanie markerów i maski
                     markers.forEach(m => m.style.display = "block");
                     overlaySvg.style.display ="block";
 
-                    // Zmiana przycisku
                     streamBtn.textContent = "Włącz podgląd na żywo";
                     streamBtn.classList.add('active');
 
@@ -828,7 +809,6 @@
                     markerMessage.style.opacity = "1";
                     isStreaming = true;
                     dataBtn.disabled = false;
-                     // Zmiana przycisku
                     lightBtn.textContent = "Włącz oświetlenie nastrojowe";
 
                 }   

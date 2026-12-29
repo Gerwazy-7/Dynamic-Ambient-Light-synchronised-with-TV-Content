@@ -97,9 +97,9 @@ typedef struct
 } output_rgb_struct;
 
 /**
- * @brief Matrix determiant calculation
+ * @brief Matrix determinant calculation
  * @param Matrix coefficients
- * @return Matrix determiant
+ * @return Matrix determinant
  */
 float calculate_determinant(float a, float b, float c, float d);
 
@@ -128,7 +128,7 @@ esp_err_t calculate_lut(zones_map *points_map, led_lut *out_lut);
  * @brief Calculate and filter colour
  * It calculate colour from samples and filters them with previous outcomes (EMA filter)
  * @param out_lut pointer to LUT with camera buffer offsets
- * @param fb pointer to camera frame buffer pointer
+ * @param fb pointer to camera frame buffer
  * @param results pointer to structure with R, G, B values calculated for all zones
  * @return
         ESP_OK: Operation successful

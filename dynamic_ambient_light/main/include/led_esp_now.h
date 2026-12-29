@@ -15,8 +15,7 @@
  *
  * Function initializes ESP-NOW, registers callback 'on_data_sent' and sets receiver information
  * @return
- *      - ESP_OK: Successfully initalized
- *      - Error code from the underlying driver if initalization fails
+ *      - ESP_OK: Successfully initialized. Aborts iva ESP_ERROR_CHECK if initialization is failed
  */
 esp_err_t esp_now_initialization(void);
 

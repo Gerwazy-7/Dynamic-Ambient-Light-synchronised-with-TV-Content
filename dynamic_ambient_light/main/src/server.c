@@ -61,6 +61,15 @@ void ambient_light_task (void *pvParameters)
     vTaskDelete(NULL);
 }
 
+
+/**
+ * @brief HTTP handler for camera settings operations
+ * It reads camera parameters, saves them to memory and sets new parameters
+ * @param req pointer to incoming HTTP request
+ * @return
+ *       ESP_OK: Operation successful
+ *       ESP_FAIL: Error while reading data, saving file with data or wrong camera settings format
+ */
 static esp_err_t camera_settings_handler(httpd_req_t *req)
 {
     char buf[128];
@@ -158,6 +167,14 @@ esp_err_t file_server_get_handler(httpd_req_t *req)
     return ESP_OK;
 }
 
+/**
+ * @brief Save stream markers in LittleFS
+ * Function get markers position from browser and save them in memory
+ * @param req pointer to HTTP packet
+ * @return
+ *      ESP_OK: operation successful
+ *      ESP_FAIL: error while reading or saving file in memory
+ */
 static esp_err_t save_markers_handler(httpd_req_t *req)
 {
     char buf[100];
@@ -167,40 +184,37 @@ static esp_err_t save_markers_handler(httpd_req_t *req)
 
     if (remaining >= sizeof(buf))
     {
-        //ESP_LOGE("MARKERS", "Marker's data size to large for given buffer!");
         httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Rozmiar danych z markerów za duży");
         return ESP_FAIL;
     }
 
-    // Odczyt danych z POST
     while (received < remaining)
     {
         int ret = httpd_req_recv(req, buf + received, remaining - received);
         if (ret <= 0)
         {
-            //ESP_LOGE("MARKERS", "Error while reading POST data");
             return ESP_FAIL;
         }
         received += ret;
 
     }
-    // Zakończenie ciągu z JSON null-terminatorem
     buf[received] = '\0';
 
     FILE *f = fopen("/web/markers.json", "w");
     if (f == NULL)
     {
-        //ESP_LOGE("MARKERS", "Error while creating markers.json file");
         httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Błąd zapisu pliku z danymi z markerów");
         return ESP_FAIL;
     }
     fprintf(f, "%s", buf);
     fclose(f);
-    //ESP_LOGI("MARKERS", "Poprawnie zapisano dane z markerów w pamięci flash ESP32-S3. Dane: %s", buf);
     httpd_resp_sendstr(req, "Zapisano pozycje markerów");
     return ESP_OK;
 }
 
+/**
+ * @brief 
+ */
 static esp_err_t lights_handler(httpd_req_t *req)
 {
     char buf[8];
@@ -208,14 +222,12 @@ static esp_err_t lights_handler(httpd_req_t *req)
     int remaining = req->content_len;
     if(remaining >= sizeof(buf))
     {
-        //ESP_LOGE("LIGHTS", "Lights' on signal size to large for given buffer!");
         httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Błąd przy przesyłaniu sygnału włączenia diod");
         return ESP_FAIL;
     }
     ret = httpd_req_recv(req, buf, remaining);
     if (ret <= 0)
     {
-        //ESP_LOGE("LIGHTS", "Error while reading lights' on signal");
         return ESP_FAIL;
     }
     buf[ret] = '\0';
@@ -233,7 +245,7 @@ static esp_err_t lights_handler(httpd_req_t *req)
 
         if (!got)
         {
-            httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Camera occupied");
+            httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Kamera zajęta");
             return ESP_FAIL;
         }
 
@@ -242,7 +254,7 @@ static esp_err_t lights_handler(httpd_req_t *req)
             calculate_lut(points_map, out_lut) != ESP_OK)
         {
             camera_release();
-            httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Error enabling ambient_light");
+            httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Błąd podczas uruchamiania oświetlenia");
             return ESP_FAIL;
         }
 
@@ -259,7 +271,7 @@ static esp_err_t lights_handler(httpd_req_t *req)
             lights_on = false;
             ambient_light_running = false;
             camera_release();
-            httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Cannot start ambient_light task");
+            httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Nie można uruchomić oświetlenia nastrojowego");
             return ESP_FAIL;
         }
     }
@@ -289,7 +301,6 @@ esp_err_t set_colour_handler(httpd_req_t *req)
         return ESP_FAIL;
     }
 
-    // Odczyt danych z POST
     while (received < remaining)
     {
         int ret = httpd_req_recv(req, buf + received, remaining - received);
@@ -300,7 +311,6 @@ esp_err_t set_colour_handler(httpd_req_t *req)
         received += ret;
 
     }
-    // Zakończenie ciągu z JSON null-terminatorem
     buf[received] = '\0';
 
     int r = 0;
@@ -311,7 +321,6 @@ esp_err_t set_colour_handler(httpd_req_t *req)
 
     if (parsed != 3)
     {
-        //ESP_LOGE("COLOUR", "Błąd parsowania koloru RGB: %s", buf);
         httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Niepoprawny format JSON");
         return ESP_FAIL;
     }
@@ -350,7 +359,6 @@ esp_err_t stream_get_handler(httpd_req_t *req)
     uint8_t* _jpg_buf = NULL;
     char part_buf[64];
 
-    // Ustawienie nagłówka z informacją o strumieniu MJPEG
     res = httpd_resp_set_type(req, _STREAM_CONTENT_TYPE);
     if(res != ESP_OK)
     {
@@ -360,39 +368,32 @@ esp_err_t stream_get_handler(httpd_req_t *req)
     }
 
     httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
-    //ESP_LOGI("STREAM", "Strumieniowanie rozpoczęte");
     is_streaming = true;
     while(true)
     {
         fb = esp_camera_fb_get();
         if(!fb)
         {
-            //ESP_LOGE("STREAM", "Błąd pobierania klatki");
             res = ESP_FAIL;
             break;
         }
-        //ESP_LOGI("STREAM", "Wysyłam klatkę o rozmiarze: %zu bajtów", fb->len);
         _jpg_buf_len = fb->len;
         _jpg_buf = fb->buf;
 
-        // Nagłówek zdjęcia
         if (res == ESP_OK)
         {
             size_t hlen = snprintf(part_buf, 64, _STREAM_PART, _jpg_buf_len);
             res = httpd_resp_send_chunk(req, part_buf, hlen);
         }
-        // Zdjęcie
         if (res == ESP_OK)
         {
             res = httpd_resp_send_chunk(req, (const char*)_jpg_buf, _jpg_buf_len);
         }
-        // Granica ramki
         if (res == ESP_OK)
         {
             res = httpd_resp_send_chunk(req, _STREAM_BOUNDARY, strlen(_STREAM_BOUNDARY));
         }
 
-        // Zwolnienie bufora
         esp_camera_fb_return(fb);
         vTaskDelay(pdMS_TO_TICKS(40));
 
@@ -409,7 +410,6 @@ esp_err_t stream_get_handler(httpd_req_t *req)
 
 esp_err_t start_webserver(void)
 {
-    // Domyślna konfiguracja serwera HTTP
     httpd_config_t config_main = HTTPD_DEFAULT_CONFIG();
     config_main.server_port = 80;
     config_main.ctrl_port = 32768;
@@ -417,7 +417,6 @@ esp_err_t start_webserver(void)
     
     httpd_handle_t server_main = NULL;
 
-    // Uruchomienie serwera
     if (httpd_start(&server_main, &config_main) == ESP_OK)
     {
         httpd_uri_t save_markers_uri =
@@ -464,8 +463,6 @@ esp_err_t start_webserver(void)
             .user_ctx = NULL,
         }; 
         httpd_register_uri_handler(server_main, &file_server_uri);
-        
-        //ESP_LOGI(HTTP, "Pomyślnie uruchomiono główny serwer HTTP.");
     }
 
     httpd_config_t config_stream = HTTPD_DEFAULT_CONFIG();
@@ -485,9 +482,7 @@ esp_err_t start_webserver(void)
             .user_ctx = NULL
         };
         httpd_register_uri_handler(server_stream, &stream_uri);
-        //ESP_LOGI(HTTP, "Pomyślnie uruchomiono serwer HTTP do obsługi MJPEG.");
     }
 
-    //ESP_LOGE(HTTP, "Serwer HTTP nie został uruchomiony.");
     return ESP_OK;
 }

@@ -55,7 +55,7 @@ bool camera_acquire(uint32_t timeout_ms);
 
 /**
  * @brief Stop of camera usage
- * Function deinitializes camera and clears state flags
+ * Function deinitializes camera and clears state flags and releases semaphore
  */
 void camera_release(void);
 
@@ -63,14 +63,14 @@ void camera_release(void);
  * @brief Function applying saved camera settings
  * It apply settings (whitebal, ae_level, brightness, contrast, saturation)
  * based on data in file "/web/cam_settings.json". If it's empty or if error while reading it,
- * default settings are applied.
+ * sensor settings are left unchanged.
  */
 void apply_saved_camera_settings(void);
 
 /**
- * @brief Camera settings change while streaming
+ * @brief Camera settings change without need of semaphore
  * It changes particular settings without need of deinitialization.
- * @param wb whitebalance
+ * @param wb whitebalance on/off
  * @param ae exposure
  * @param br brightness
  * @param co contrast
@@ -84,7 +84,7 @@ esp_err_t camera_apply_settings_live(int wb, int ae, int br, int co, int sa);
 
 /**
  * @brief Camera JPEG mode initialization
- * Function initializes camera and sets it frames in JPEG format
+ * Function initializes camera and sets the frame format to JPEG
  * @return
  *      ESP_OK: Operation successful
  *      Error code from the driver if operation fails
@@ -93,7 +93,7 @@ esp_err_t init_camera_jpeg(void);
 
 /**
  * @brief Camera RGB565 mode initialization
- * Function initializes camera and sets it frames in RGB565 format
+ * Function initializes camera and sets the frame format to RGB565
    @return
  *      ESP_OK: Operation successful
  *      Error code from the driver if operation fails

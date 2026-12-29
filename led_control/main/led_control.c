@@ -10,7 +10,7 @@
 #include "led_strip.h"
 
 /**
- * @brief GPIO pin used for diodes steering
+ * @brief GPIO pin used for LED control
  */
 #define LED_STRIP_GPIO 4
 
@@ -136,11 +136,11 @@ static rgbw_struct rgb_to_rgbw(const rgb_struct *rgb_values)
 /**
  * @brief ESP_NOW receive callback for received packets
  *
- * It uses converts given RGB data to RGBW and steer diodes
+ * It converts given RGB data to RGBW and controls LEDs
  *
  * @param recv_info data about sender and reception information
  * @param data pointer to received data buffer
- * @param len lenght of received data in bytes
+ * @param len length of received data in bytes
  */
 static void on_data_recv(const esp_now_recv_info_t *recv_info, const uint8_t *data, int len)
 {

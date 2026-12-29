@@ -10,10 +10,10 @@
 static uint8_t recv_mac[ESP_NOW_ETH_ALEN] = {0x34, 0x98, 0x7a, 0xb7, 0xd5, 0xd8};
 
 /**
- * @brief Callback function used after every EPS-NOW transmission attempt
+ * @brief callback function used after every ESP-NOW transmission attempt
  * It logs every lost packet send via ESP-NOW
- * @param tx_info Poiter to transmission metadata from WiFi driver. It contains receiver MAC address
- * @param status Information about status of sent packet (ESP_NOW_SEND_SUCCESS or ESP_NOW_SEND_FAIL)
+ * @param tx_info pointer to transmission metadata from WiFi driver. It contains receiver MAC address
+ * @param status information about status of sent packet (ESP_NOW_SEND_SUCCESS or ESP_NOW_SEND_FAIL)
  */
 static void on_data_sent(const wifi_tx_info_t *tx_info, esp_now_send_status_t status)
 {

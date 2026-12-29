@@ -34,7 +34,6 @@ esp_err_t calculate_map(zones_map *points_map)
     int res_width = resolution[framesize].width;
     int res_height = resolution[framesize].height;
 
-    // default coordinates
     float coordinates[4][2] = 
     {
         {20.0f, 80.0f},
@@ -227,7 +226,7 @@ esp_err_t calculate_lut(zones_map *points_map, led_lut *out_lut)
         zone_idx++;
     }
 
-    // ======== rigth ======== //
+    // ======== right ======== //
     for (int d = 0; d < VERTICAL_DIODES; d++)
     {
         int sample_idx = 0;
@@ -258,7 +257,6 @@ esp_err_t calculate_lut(zones_map *points_map, led_lut *out_lut)
     }
 
     //======= top ========//
-    //wzdłuż krawędzi
     for (int d = 0; d < HORIZONTAL_DIODES; d++)
     {
         int sample_idx = 0;
