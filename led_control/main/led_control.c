@@ -45,6 +45,31 @@ static led_strip_handle_t led_strip;
 static const char *TAG = "ESP-NOW RX";
 
 // function based on https://github.com/BertanT/Arduino-RGBWConverter/blob/main/src/RGBWConverter.cpp
+/**
+ * @brief RGB to RGBW conversion
+ * function based on https://github.com/BertanT/Arduino-RGBWConverter/blob/main/src/RGBWConverter.cpp
+ * license to code from link:
+ * MIT License
+    Copyright (c) 2021 M. Bertan Tarakçıoğlu
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+ */
 static rgbw_struct rgb_to_rgbw(const rgb_struct *rgb_values)
 {  
     rgbw_struct output;
@@ -83,7 +108,15 @@ static rgbw_struct rgb_to_rgbw(const rgb_struct *rgb_values)
     return output;
 }
 
-// Callback wywoływany w momencie odebrania pakietu
+/**
+ * @brief ESP_NOW receive callback for received packets
+ *
+ * It uses converts given RGB data to RGBW and steer diodes
+ *
+ * @param recv_info data about sender and reception information
+ * @param data pointer to received data buffer
+ * @param len lenght of received data in bytes
+ */
 static void on_data_recv(const esp_now_recv_info_t *recv_info, const uint8_t *data, int len)
 {
     if (len == sizeof(output_rgb_struct))
@@ -94,14 +127,14 @@ static void on_data_recv(const esp_now_recv_info_t *recv_info, const uint8_t *da
         {
             rgbw_struct output = rgb_to_rgbw(&frame->rgb[i]);
             led_strip_set_pixel_rgbw(led_strip, i, output.r, output.g, output.b, output.w);
-            //led_strip_set_pixel_rgbw(led_strip, i, frame->rgb[i].r, frame->rgb[i].g, frame->rgb[i].b, 0);
-            //led_strip_set_pixel_rgbw(led_strip, i, 255, 255, 255, 255);
         } 
         led_strip_refresh(led_strip);
     }
-    //else
 }
 
+/**
+ * @brief GPIO and RMT initialization
+ */
 static void init_leds(void)
 {
     led_strip_config_t strip_config =
@@ -130,7 +163,6 @@ static void init_leds(void)
 
 void app_main(void)
 {
-    // 1. Inicjalizacja pamięci NVS
     esp_err_t ret = nvs_flash_init();
     if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
         ESP_ERROR_CHECK(nvs_flash_erase());
@@ -139,28 +171,22 @@ void app_main(void)
     ESP_ERROR_CHECK(ret);
     init_leds();
     
-    // 2. Podstawowa inicjalizacja sieci
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
 
-    // 3. Konfiguracja Wi-Fi w trybie Station
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_start());
 
-    // 4. Wyłączenie usypiania Wi-Fi (Power Save) - gwarancja natychmiastowego odbioru
     ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
 
-    // 5. SZTYWNY KANAŁ 1 (Musi być dokładnie ten sam co w Access Point nadajnika!)
     ESP_ERROR_CHECK(esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE));
 
-    // 6. Inicjalizacja ESP-NOW i rejestracja callbacku odbiorczego
     ESP_ERROR_CHECK(esp_now_init());
     ESP_ERROR_CHECK(esp_now_register_recv_cb(on_data_recv));
 
-    // 7. Wypisanie własnego adresu MAC w konsoli
     uint8_t my_mac[6];
     esp_wifi_get_mac(WIFI_IF_STA, my_mac);
     ESP_LOGW(TAG, "--------------------------------------------------");
