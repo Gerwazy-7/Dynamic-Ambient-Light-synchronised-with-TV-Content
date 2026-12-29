@@ -7,7 +7,6 @@
     <style>
         body {
             font-family: 'Roboto', sans-serif;
-            /*background: linear-gradient(90deg, #1c2541 0%, #0a1128  100%);*/
             background-image: url('tlo_aplikacji.webp');
             background-repeat: no-repeat;
             background-size: auto;
@@ -375,9 +374,7 @@
                 <svg id="overlaySvg" viewBox="0 0 100 100" preserveAspectRatio="none">
                     <defs>
                         <mask id="quadMask">
-                            <!--Tło-->
                             <rect x="0" y="0" width="100" height="100" fill="white" />
-                            <!--Wnętrze-->
                             <polygon id="maskPolygon" points="20,80 80,80 80,20 20,20" fill="black"/>
                         </mask>
                     </defs>
@@ -537,7 +534,6 @@
             overlaySvg.style.display = "none";
             markerMessage.style.visibility = "hidden";
             markerMessage.style.opacity = "0";
-            // Zmiana przycisku
             streamBtn.textContent = "Włącz podgląd na żywo";
             streamBtn.classList.remove('active');
 
@@ -572,7 +568,6 @@
                 img.style.display = "block";
                 placeholder.style.display = "none";
 
-                // Pokazanie markerów i maski
                 markers.forEach(m => m.style.display = "block");
                 overlaySvg.style.display ="block";
 
