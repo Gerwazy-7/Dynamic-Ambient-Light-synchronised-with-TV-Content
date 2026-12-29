@@ -73,7 +73,7 @@ static const char *TAG = "ESP-NOW RX";
 /**
  * @brief RGB to RGBW conversion
  * function based on https://github.com/BertanT/Arduino-RGBWConverter/blob/main/src/RGBWConverter.cpp
- * license to code from link:
+ * License for linked code:
  * MIT License
     Copyright (c) 2021 M. Bertan Tarakçıoğlu
 

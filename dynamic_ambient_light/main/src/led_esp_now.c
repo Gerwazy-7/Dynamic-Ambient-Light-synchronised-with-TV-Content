@@ -21,7 +21,7 @@ static void on_data_sent(const wifi_tx_info_t *tx_info, esp_now_send_status_t st
     {
         if(tx_info != NULL)
         {
-            ESP_LOGE("ESP-NOW TX", "Packet lost! Receiver MAC: ", MACSTR, MAC2STR(tx_info->des_addr));
+            ESP_LOGE("ESP-NOW TX", "Packet lost! Receiver MAC: " MACSTR, MAC2STR(tx_info->des_addr));
         }
         else
         {

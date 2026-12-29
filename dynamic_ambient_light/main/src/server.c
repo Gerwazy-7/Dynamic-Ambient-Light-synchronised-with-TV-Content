@@ -130,7 +130,7 @@ esp_err_t file_server_get_handler(httpd_req_t *req)
         snprintf(filepath, sizeof(filepath), "/web%s", req->uri);
     }
 
-    // FIle type detection
+    // File type detection
     if (strstr(filepath, ".html"))
     {
         httpd_resp_set_type(req, "text/html");
@@ -213,7 +213,11 @@ static esp_err_t save_markers_handler(httpd_req_t *req)
 }
 
 /**
- * @brief 
+ * @brief HTTP handler used for starting and turning off ambient light
+ * @param req pointer to HTTP packet
+ * @return
+ *      ESP_OK: operation successfull
+ *      ESP_FAIL: error while reading packet data, camera is busy or could not start ambient_light task 
  */
 static esp_err_t lights_handler(httpd_req_t *req)
 {

@@ -333,7 +333,7 @@ esp_err_t calculate_colours (led_lut *out_lut, camera_fb_t* fb, output_rgb_struc
         uint32_t b_weighted = 0;
         for (int j = 0; j < SAMPLES_PER_ZONE; j++)
         {
-            // RGB565 do RGB888 decoding
+            // RGB565 to RGB888 decoding
             uint16_t cur_pixel = __builtin_bswap16(buf[out_lut->zones[i].offsets[j]]);
             temp_rgb.r = ((cur_pixel >> 11) & 0x1F) << 3;
             temp_rgb.g = ((cur_pixel >> 5)  & 0x3F) << 2;

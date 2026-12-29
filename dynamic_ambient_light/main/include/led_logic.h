@@ -62,7 +62,7 @@ typedef struct
 } zones_map;
 
 /**
- * @brief Structure for frame buffer offsets for per zone
+ * @brief Structure for frame buffer offsets per zone
  */
 typedef struct
 {
@@ -98,18 +98,18 @@ typedef struct
 
 /**
  * @brief Matrix determinant calculation
- * @param Matrix coefficients
+ * @param a, b, c, d matrix coefficients
  * @return Matrix determinant
  */
 float calculate_determinant(float a, float b, float c, float d);
 
 /**
  * @brief Sampling map calculation
- * Function reads markers position and calculates map immune to image paralaksa.
+ * Function reads markers positions and calculates map immune to image parallax.
  * @param points_map pointer to structure with calculated map points
  * @return 
  *       ESP_OK: operation successful
- *       ESP_FAIL: error while reading file with markers position or while calculating determiant
+ *       ESP_FAIL: error while reading file with markers positions or while calculating determinant
  */
 esp_err_t calculate_map(zones_map *points_map);
 
@@ -126,7 +126,7 @@ esp_err_t calculate_lut(zones_map *points_map, led_lut *out_lut);
 
 /**
  * @brief Calculate and filter colour
- * It calculate colour from samples and filters them with previous outcomes (EMA filter)
+ * It calculates colour from samples and filters them with previous outcomes (EMA filter)
  * @param out_lut pointer to LUT with camera buffer offsets
  * @param fb pointer to camera frame buffer
  * @param results pointer to structure with R, G, B values calculated for all zones

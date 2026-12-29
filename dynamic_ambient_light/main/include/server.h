@@ -16,7 +16,7 @@
 #include "led_logic.h"
 
 /**
- * @brief String used as frame boundry identifier
+ * @brief String used as frame boundary identifier
  */
 
 #define PART_BOUNDARY "This_is_boudry_of_frame"
@@ -34,7 +34,7 @@ void ambient_light_task (void *pvParameters);
 
 /**
  * @brief HTTP GET handler for LittleFS file
- * Function maps browser address to LittleFS address, detects file type and send it.
+ * Function maps browser address to LittleFS address, detects file type and sends it.
  * @param req pointer to HTTP request structure
  * @return
  *      ESP_OK: file was sent successully
@@ -44,7 +44,7 @@ esp_err_t file_server_get_handler(httpd_req_t *req);
 
 /**
  * @brief Send LED colour acquired from browser
- * Function read packets with R, G, B values and puts them into Wi-Fi driver queue
+ * Function reads packets with R, G, B values and puts them into Wi-Fi driver queue
  * @param req Pointer to HTTP request
  * @return
  *      ESP_OK: operation successful

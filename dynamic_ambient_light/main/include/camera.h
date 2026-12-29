@@ -8,7 +8,7 @@
 #include <stdint.h>
 
 /**
- * @brief Definition of pin needed for camera usage
+ * @brief Definition of pins needed for camera usage
  */
 #define PWDN_GPIO_NUM -1
 #define RESET_GPIO_NUM -1
@@ -26,8 +26,6 @@
 #define VSYNC_GPIO_NUM 6
 #define HREF_GPIO_NUM 7
 #define PCLK_GPIO_NUM 13
-
-// #define ZONES_NUMBER (VERTICAL_DIODES*2 + HORIZONTAL_DIODES*2)
 
 /**
  * @brief Definition of camera resolution
@@ -48,7 +46,7 @@ void camera_manager_init(void);
  * Function is used to acquire semaphore by other function
  * @param timeout_ms Maximum time (in miliseconds) to wait for semaphore
   * @return
- *      true if semaphore is taken succesfully
+ *      true if semaphore is taken successfully
  *      false if semaphore is busy
  */
 bool camera_acquire(uint32_t timeout_ms);
@@ -61,14 +59,14 @@ void camera_release(void);
 
 /**
  * @brief Function applying saved camera settings
- * It apply settings (whitebal, ae_level, brightness, contrast, saturation)
+ * It applies settings (whitebal, ae_level, brightness, contrast, saturation)
  * based on data in file "/web/cam_settings.json". If it's empty or if error while reading it,
  * sensor settings are left unchanged.
  */
 void apply_saved_camera_settings(void);
 
 /**
- * @brief Camera settings change without need of semaphore
+ * @brief Change camera settings live
  * It changes particular settings without need of deinitialization.
  * @param wb whitebalance on/off
  * @param ae exposure
