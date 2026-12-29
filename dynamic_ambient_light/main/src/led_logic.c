@@ -8,8 +8,20 @@
 #include <stdint.h>
 #include <sys/types.h>
 
+/**
+ * @brief EMA filter coefficient
+ */
 #define EMA_coef 0.3f
+
+/**
+ * @brief R channel gain
+ * Correction of red channel value if needed for diodes
+ */
 #define R_GAIN 1.8f
+
+/**
+ * @brief Offset (number of pixels) from TV edges marked by user 
+ */
 #define ZONE_MARGIN 2
 
 float calculate_determinant(float a, float b, float c, float d)
@@ -22,6 +34,7 @@ esp_err_t calculate_map(zones_map *points_map)
     int res_width = resolution[framesize].width;
     int res_height = resolution[framesize].height;
 
+    // default coordinates
     float coordinates[4][2] = 
     {
         {20.0f, 80.0f},
@@ -118,7 +131,7 @@ esp_err_t calculate_map(zones_map *points_map)
         }
     }
 
-    // bottom
+    //======= bottom ========//
     for (int i = 0; i < LED_POINTS_X; i++)
     {
         for (int j = 0; j < SAMPLES_VERTICAL; j++)
@@ -129,7 +142,7 @@ esp_err_t calculate_map(zones_map *points_map)
         }
     }
 
-    // right
+    //======= right ========//
     for (int i = 0; i < LED_POINTS_Y; i++)
     {
         for (int j = 0; j < SAMPLES_HORIZONTAL; j++)
@@ -140,7 +153,7 @@ esp_err_t calculate_map(zones_map *points_map)
         }
     }
 
-    // top
+    //======= top ========//
     for (int i = 0; i < LED_POINTS_X; i++)
     {
         for (int j = 0; j < SAMPLES_VERTICAL; j++)
@@ -152,7 +165,7 @@ esp_err_t calculate_map(zones_map *points_map)
     }
 
 
-    // left
+    //======= left ========//
     for (int i = 0; i < LED_POINTS_Y; i++)
     {
         for (int j = 0; j < SAMPLES_HORIZONTAL; j++)
@@ -189,10 +202,10 @@ esp_err_t calculate_lut(zones_map *points_map, led_lut *out_lut)
     {
         int sample_idx = 0;
 
-        //wzdłuż krawędzi
+        // along edge
         for (int j = 0; j < SAMPLES_HORIZONTAL; j++)
         {
-            //wgłąb ekranu
+            // into screen
             for (int k = 0; k < SAMPLES_VERTICAL; k++)
             {
                 int edge_idx = d * SAMPLES_HORIZONTAL + j;
@@ -219,10 +232,10 @@ esp_err_t calculate_lut(zones_map *points_map, led_lut *out_lut)
     {
         int sample_idx = 0;
 
-        //wzdłuż krawędzi
+        // along edge
         for (int j = 0; j < SAMPLES_VERTICAL; j++)
         {
-            //wgłąb ekranu
+            // into screen
             for (int k = 0; k < SAMPLES_HORIZONTAL; k++)
             {
                 int edge_idx = d * SAMPLES_VERTICAL + j;
@@ -250,10 +263,10 @@ esp_err_t calculate_lut(zones_map *points_map, led_lut *out_lut)
     {
         int sample_idx = 0;
 
-        //wzdłuż krawędzi
+        // along edge
         for (int j = 0; j < SAMPLES_HORIZONTAL; j++)
         {
-            //wgłąb ekranu
+            // into screen
             for (int k = 0; k < SAMPLES_VERTICAL; k++)
             {
                 int edge_idx = d * SAMPLES_HORIZONTAL + j;
@@ -275,15 +288,15 @@ esp_err_t calculate_lut(zones_map *points_map, led_lut *out_lut)
         zone_idx++;
     }
 
-        // ======== left ======== //
+    // ======== left ======== //
     for (int d = 0; d < VERTICAL_DIODES; d++)
     {
         int sample_idx = 0;
 
-        //wzdłuż krawędzi
+        // along edge
         for (int j = 0; j < SAMPLES_VERTICAL; j++)
         {
-            //wgłąb ekranu
+            // into screen
             for (int k = 0; k < SAMPLES_HORIZONTAL; k++)
             {
                 int edge_idx = d * SAMPLES_VERTICAL + j;
@@ -322,9 +335,8 @@ esp_err_t calculate_colours (led_lut *out_lut, camera_fb_t* fb, output_rgb_struc
         uint32_t b_weighted = 0;
         for (int j = 0; j < SAMPLES_PER_ZONE; j++)
         {
-            // Dekodowanie RGB565 do RGB888
+            // RGB565 do RGB888 decoding
             uint16_t cur_pixel = __builtin_bswap16(buf[out_lut->zones[i].offsets[j]]);
-            //ESP_LOGI("DBG", "raw=0x%04X", buf[out_lut->zones[0].offsets[0]]);
             temp_rgb.r = ((cur_pixel >> 11) & 0x1F) << 3;
             temp_rgb.g = ((cur_pixel >> 5)  & 0x3F) << 2;
             temp_rgb.b = ((cur_pixel)       & 0x1F) << 3;

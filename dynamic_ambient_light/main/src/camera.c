@@ -105,6 +105,11 @@ esp_err_t camera_apply_settings_live(int wb, int ae, int br, int co, int sa)
     return ret;
 }
 
+/**
+ * @brief Camera configuration common for JPEG and RGB565
+ * Sets pins, ledc channel and timer, frame size and framebuffer settings
+ * @param config Pointer to the camera configuration structure
+ */
 static void fill_common_config(camera_config_t *config)
 {
     config->ledc_channel = LEDC_CHANNEL_0;

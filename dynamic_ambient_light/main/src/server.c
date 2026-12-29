@@ -25,6 +25,9 @@ led_lut *out_lut = &out_lut_data;
 static volatile bool ambient_light_running = false;
 static volatile bool stream_stop_req = false;
 
+/**
+ * @brief Function used for safe ambient light stop
+ */
 static void ambient_light_stop(void)
 {
     lights_on = false;
@@ -36,8 +39,6 @@ static void ambient_light_stop(void)
 
 void ambient_light_task (void *pvParameters)
 {
-    //int64_t t0 = esp_timer_get_time();
-    //int frames = 0;
     output_rgb_struct colour_results;
 
     while (lights_on)
@@ -48,14 +49,7 @@ void ambient_light_task (void *pvParameters)
             calculate_colours(out_lut, fb, &colour_results);
             send_led_colours(&colour_results);
             esp_camera_fb_return(fb);
-            //frames++;
         }
-            /*if (esp_timer_get_time() - t0 >= 1000000)
-            {
-                ESP_LOGI("FPS", "%d fps", frames);
-                frames = 0;
-                t0 = esp_timer_get_time();
-            }*/
         vTaskDelay(pdMS_TO_TICKS(1));
     }
     vTaskDelay(pdMS_TO_TICKS(50));
@@ -90,7 +84,7 @@ static esp_err_t camera_settings_handler(httpd_req_t *req)
     }
     buf[received] = '\0';
 
-    // 1. Zapis do pliku LittleFS
+    // Save to LittleFS file
     FILE *f = fopen("/web/cam_settings.json", "w");
     if (f == NULL) {
         ESP_LOGE("CAM_SET", "Nie udalo sie otworzyc pliku do zapisu");
@@ -118,7 +112,7 @@ esp_err_t file_server_get_handler(httpd_req_t *req)
 {
     char filepath[600];
 
-    // Mapowanie adresu z przeglądarki na adres LittleFS
+    // Mapping browser address to LittleFS address
     if (strcmp(req->uri, "/") == 0)
     {
         strcpy(filepath, "/web/index.html");
@@ -127,7 +121,7 @@ esp_err_t file_server_get_handler(httpd_req_t *req)
         snprintf(filepath, sizeof(filepath), "/web%s", req->uri);
     }
 
-    // Wykrywanie typu pliku
+    // FIle type detection
     if (strstr(filepath, ".html"))
     {
         httpd_resp_set_type(req, "text/html");
@@ -143,7 +137,6 @@ esp_err_t file_server_get_handler(httpd_req_t *req)
     FILE *f = fopen(filepath, "r");
     if (f == NULL)
     {
-        //ESP_LOGE(HTTP, "Nie znaleziono pliku %s", filepath);
         httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "Brak pliku");
         return ESP_FAIL;
     }

@@ -11,6 +11,9 @@
 #include "server.h"
 #include "wifi.h"
 
+/**
+ * @brief System initialization and start of HTTP servers
+ */
 void app_main(void)
 {
     init_RGB565 = false;
